@@ -245,7 +245,29 @@ details summary{cursor:pointer;padding:6px 0}
   <label>내 블로그 소개</label>
   <textarea id="blogDesc" placeholder="예: 아이와 다니는 나들이·맛집·리뷰 기록"></textarea>
   <label><input type="checkbox" id="askAlarm" checked style="width:auto"> 저장할 때 캘린더 알림 넣을지 묻기</label>
-  <p class="muted">키는 이 폰의 브라우저에만 저장돼요.</p>
+  <p class="muted">키는 이 기기의 브라우저에만 저장돼요.</p>
+  <button class="btn" onclick="saveSet()">💾 저장</button>
+ </div>
+ <div class="card">
+  <b>💰 AI 사용 (API)</b>
+  <div id="usageBox" style="margin-top:6px"></div>
+  <div id="yearBox" style="margin-top:8px"></div>
+  <button class="sm" onclick="cp(usageReport(7),this)">📊 최근 7일 요약 복사</button>
+  <button class="sm" onclick="cp(usageReport(0),this)">📊 이번 달 요약 복사</button>
+  <details><summary class="muted">어디에 많이 썼나 (이번 달)</summary><div id="breakBox" class="muted" style="white-space:pre-line;margin-top:6px"></div></details>
+  <div class="row" style="align-items:flex-end">
+   <div><label>지금 Console 잔액 ($)</label><input id="wUsd" type="number" step="0.01" placeholder="예: 4.85"></div>
+   <div style="flex:.6"><button class="btn gray" style="margin-top:0" onclick="saveWallet()">잔액 저장</button></div>
+  </div>
+  <div class="row">
+   <div><label>월 예산 (원)</label><input id="budget" type="number" value="5000"></div>
+   <div><label>환율 (원/달러)</label><input id="fx" type="number" value="1450"></div>
+  </div>
+  <div class="row">
+   <div><label>입력 단가 ($/100만 토큰)</label><input id="pIn" type="number" step="0.01"></div>
+   <div><label>출력 단가 ($/100만 토큰)</label><input id="pOut" type="number" step="0.01"></div>
+  </div>
+  <p class="muted">이 기기에서 API로 쓴 것만 센 추정치예요(무료 모드는 0원, 다른 기기에서 쓴 것은 빠져요). 정확한 금액과 잔액은 platform.claude.com에서 확인하고, 가끔 잔액을 다시 넣어 주세요.</p>
   <button class="btn" onclick="saveSet()">💾 저장</button>
  </div>
  <div class="card">
@@ -278,31 +300,21 @@ details summary{cursor:pointer;padding:6px 0}
   <button class="sm" onclick="addPrompt()">＋ 요청문 추가</button>
  </div>
  <div class="card">
-  <b>💰 이번 달 AI 사용</b>
-  <div id="usageBox" style="margin-top:6px"></div>
-  <div class="row">
-   <div><label>월 예산 (원)</label><input id="budget" type="number" value="5000"></div>
-   <div><label>환율 (원/달러)</label><input id="fx" type="number" value="1450"></div>
-  </div>
-  <div class="row">
-   <div><label>입력 단가 ($/100만 토큰)</label><input id="pIn" type="number" step="0.01"></div>
-   <div><label>출력 단가 ($/100만 토큰)</label><input id="pOut" type="number" step="0.01"></div>
-  </div>
-  <p class="muted">이 기기에서 API로 쓴 것만 센 추정치예요(무료 모드는 0원). 정확한 금액은 platform.claude.com 사용량 화면에서 확인하세요.</p>
-  <button class="btn" onclick="saveSet()">💾 저장</button>
- </div>
- <div class="card">
-  <b>백업</b>
-  <p class="muted">말투·글 종류 설정·보관함 글·설정·꾸밈·요청문·로고를 파일로 저장 (사진·API 키 제외). 불러오면 이 기기 내용을 덮어써요.</p>
+  <b>백업 · 내보내기</b>
+  <p class="muted">백업: 말투·글 종류 설정·보관함 글·설정·꾸밈·요청문·로고·사용 기록을 파일로 저장 (사진·API 키 제외).</p>
   <button class="sm" onclick="exportData()">⬇ 백업 내려받기</button>
-  <label class="sm" style="display:inline-block;color:var(--ink);margin:4px 0 0">⬆ 백업 불러오기<input type="file" accept=".json" onchange="importData(this)" style="display:none"></label>
+  <label class="sm" style="display:inline-block;color:var(--ink);margin:4px 4px 0 0">⬆ 백업 불러오기 (덮어쓰기)<input type="file" accept=".json" onchange="importData(this)" style="display:none"></label>
+  <label class="sm" style="display:inline-block;color:var(--ink);margin:4px 4px 0 0">➕ 글만 합치기<input type="file" accept=".json" onchange="importData(this,true)" style="display:none"></label>
+  <button class="sm" onclick="exportCsv()">📊 글 목록 엑셀(CSV) 내려받기</button>
+  <p class="muted">글만 합치기: 다른 기기의 백업 파일에서 이 기기에 없는 글만 더해요(사진 제외, 말투·설정은 그대로). 🔒 백업·엑셀 파일은 밖에 공유하지 마세요.</p>
  </div>
  <div class="card"><b>변경 기록</b><div class="muted" id="changelog" style="white-space:pre-line;margin-top:6px"></div></div>
 </section>
 </main>
 <script>
-const VER='v5.1';
-const CHANGELOG=`v5.1 (12/17) 올리기 방식 3가지(본문 한 번에 복사 · 내 템플릿에 칸마다 붙여넣기 · PC용 서식 포함 복사, 기기에 맞는 것이 맨 위), 글자 복사에 사진·지도 자리 표시, 간편 템플릿 사용 설정(대가 표시 줄·서명 빼기, 협찬 글 안내), 앱 로고(제목 옆·홈 화면 아이콘, 직접 고르기), 백업에 로고 포함
+const VER='v5.2';
+const CHANGELOG=`v5.2 (12/17) API 사용: 올해 합계(1/1~12/31)·월별 금액, 남은 잔액 추정, 작업·글 종류·글별 사용 분석과 요약 복사, 글 목록 엑셀(CSV) 내려받기, 다른 기기 백업에서 글만 합치기, 말투 학습을 같은 글 종류 먼저 반영, 글자 복사의 구분선을 선 모양으로, 올린 날짜 기록
+v5.1 (12/17) 올리기 방식 3가지(본문 한 번에 복사 · 내 템플릿에 칸마다 붙여넣기 · PC용 서식 포함 복사, 기기에 맞는 것이 맨 위), 글자 복사에 사진·지도 자리 표시, 간편 템플릿 사용 설정(대가 표시 줄·서명 빼기, 협찬 글 안내), 앱 로고(제목 옆·홈 화면 아이콘, 직접 고르기), 백업에 로고 포함
 v5.0 (12/17) 본문 전체 서식 포함 복사(소제목 색·크기·굵기, 사진 자리 표시, 글 끝 서명), 무료 모드(지시문 복사 → Claude 앱 → 답 붙여넣기, 다른 데서 써 온 글 넣기), 초안 자동 저장, [초안 만들기]는 항상 새 글로(덮어쓰기 방지), 대가 표시 고르기(맨 첫 줄 자동), 이슈·정보 글 종류(무료 모드 전용), 요청문 보관함, 비슷한 사진 2~3장 묶기, 말투 학습 문단 비교 개선, 백업에 설정·사용 기록·꾸밈·요청문 포함(키 제외)·파일 이름에 기기·날짜, 글 종류별 네이버 카테고리 안내, 주문 캡처는 저렴한 모델로, 저장 공간 보호 요청
 v4.2 (11/19) Sonnet 5.5에 맞춰 생각 강도·답 길이 한도 조정(끊김·비용 줄임), 모델 드롭다운(고르면 단가 자동·바로 적용), 요청마다 그때 모델 가격으로 비용 계산·방금 쓴 금액 표시, 오류 한국어 안내(잔액 부족·키 오류·서버 바쁨 등 + Console 바로가기), 검색 엔진 노출 차단
 v4.1 (11/17) 입력칸 예시 문구를 일반 문구로 교체 (기능 변화 없음)
@@ -334,6 +346,8 @@ const DISC={own:['내돈내산 (직접 구매·경험)','내돈내산'],
  sale:['할인을 받음','업체로부터 할인을 받아 구매하고 작성한 글입니다.'],
  none:['표시 없음 (이슈·기록 글)','']};
 const DISC_TEXTS=Object.values(DISC).map(v=>v[1]).filter(Boolean);
+const KIND={draft:'초안',regen:'다시 만들기',order:'주문 캡처',style:'말투 테스트'};
+const DIVIDER='───────';
 const GEN_LABEL='✨ 초안 만들기 (API)';
 const FORM=['cat','mood','rate','len','kw','memo','disc','cpName','cpLink','srName','srNo','mvTitle','mvSpoil','trName','trKind','trDay','plName','plInfo'];
 const FONTS={bhs:['블랙한산스','"Black Han Sans"',''],dh:['도현','"Do Hyeon"',''],jua:['주아','"Jua"',''],sys:['기본 굵게','sans-serif','900 ']};
@@ -408,6 +422,9 @@ const TPL={
 };
 const TC=['voice','title','flow','memo','shots','axes','font','ncat','sample','guideFlow','guideMemo'];
 function tplOf(k){const b=TPL[k];if(!b)return {name:'',flow:'',memo:'',shots:'',axes:[],font:'본문 16 · 소제목 19'};return {...b,...((LS.get('tplCustom',{})||{})[k]||{})}}
+function devName(){return /Android|iPhone|iPad/i.test(navigator.userAgent)?'폰':'PC'}
+function mmdd(){const n=new Date();return String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0')}
+function saveFile(text,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 $('#ver').textContent=VER;$('#changelog').textContent=CHANGELOG;
 $('#cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
 $('#mood').innerHTML=MOODS.map(c=>`<option>${c}</option>`).join('');
@@ -478,7 +495,7 @@ $('#orderShot').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.targ
  $('#orderOut').innerHTML='<div class="loading">캡처 읽는 중...</div>';
  try{const img=await resize(f,1400,0.85);
   const t=await callClaude([{type:'image',source:{type:'base64',media_type:'image/jpeg',data:img.split(',')[1]}},
-   {type:'text',text:'이 쿠팡 주문 화면 캡처에서 구매한 상품 정보만 읽어줘. 이름·주소·전화번호 같은 개인정보는 절대 출력하지 마. 다른 말 없이 JSON만: {"items":[{"name":"상품명","option":"옵션","price":"결제금액","date":"주문일","qty":"수량"}]} 안 보이는 값은 빈 문자열.'}],4000,'low',HAIKU);
+   {type:'text',text:'이 쿠팡 주문 화면 캡처에서 구매한 상품 정보만 읽어줘. 이름·주소·전화번호 같은 개인정보는 절대 출력하지 마. 다른 말 없이 JSON만: {"items":[{"name":"상품명","option":"옵션","price":"결제금액","date":"주문일","qty":"수량"}]} 안 보이는 값은 빈 문자열.'}],4000,'low',HAIKU,{k:'order',tp:curTpl});
   orderItems=parseJSON(t).items||[];if(!orderItems.length)throw new Error('상품을 찾지 못했어요. 주문목록 화면이 잘 보이게 다시 캡처해 주세요.');
   $('#orderOut').innerHTML='<p class="muted">후기 쓸 상품을 눌러 주세요</p>'+orderItems.map((it,i)=>`<div class="opt" onclick="pickOrder(${i})"><b>${esc(it.name)}</b><br><span class="muted">${esc([it.option,it.price,it.date].filter(Boolean).join(' · '))}</span></div>`).join('')}
  catch(err){$('#orderOut').innerHTML=errHtml(err)}};
@@ -573,25 +590,57 @@ async function pickLogo(inp){const f=inp.files[0];if(!f)return;inp.value='';
  try{const d=await resize(f,512,0.9);LS.set('logo',await iconFrom(d,256,'image/jpeg',0.9));await applyLogo();toast('로고를 바꿨어요')}
  catch(e){alert('읽을 수 없는 사진이에요')}}
 function resetLogo(){try{localStorage.removeItem('logo')}catch(e){}applyLogo();toast('기본 로고로 돌렸어요')}
-/* ---------- AI ---------- */
+/* ---------- AI 사용 기록 ---------- */
 function monthKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function legacyUsd(u,s){return ((u.in||0)*(+s.pIn||P_IN)+(u.out||0)*(+s.pOut||P_OUT))/1e6}
+function fxRate(){return +LS.get('settings',{}).fx||1450}
+function won(usd){return Math.round((usd||0)*fxRate()).toLocaleString()}
 function monthUsage(){const U=LS.get('usage',{}),s=LS.get('settings',{}),cur=U.month===monthKey(),u=cur?U:{in:0,out:0,n:0};
  const usd=u.usd!=null?u.usd:legacyUsd(u,s);
  return {n:u.n||0,won:Math.round(usd*(+s.fx||1450)),budget:+s.budget||5000,last:cur&&U.lastWon!=null?U.lastWon:null}}
-function trackUsage(x,model){if(!x)return;const s=LS.get('settings',{}),mm=model&&MODELS[model];let U=LS.get('usage',{});
+function seedLog(){const U=LS.get('usage',{}),log=LS.get('usageLog',{});
+ if(U.month&&!log[U.month]){log[U.month]={usd:U.usd!=null?U.usd:legacyUsd(U,LS.get('settings',{})),n:U.n||0,in:U.in||0,out:U.out||0};LS.set('usageLog',log)}}
+function yearSum(y){const log=LS.get('usageLog',{});let usd=0,n=0;const months=[];
+ Object.keys(log).sort().forEach(k=>{if(k.startsWith(y+'-')){usd+=log[k].usd||0;n+=log[k].n||0;months.push([k,log[k]])}});return {usd,n,months}}
+function walletLeft(){const w=LS.get('wallet',null);return w&&w.usd>0?Math.max(0,w.usd-(w.spent||0)):null}
+function trackUsage(x,model,used,meta){if(!x)return;const s=LS.get('settings',{}),mm=model&&MODELS[model];let U=LS.get('usage',{});
  const pi=mm?mm.pIn:(+s.pIn||P_IN),po=mm?mm.pOut:(+s.pOut||P_OUT);
  if(U.month!==monthKey())U={month:monthKey(),in:0,out:0,n:0,usd:0};
  if(U.usd==null)U.usd=legacyUsd(U,s);
  const i=(x.input_tokens||0)+(x.cache_creation_input_tokens||0)+(x.cache_read_input_tokens||0),o=x.output_tokens||0;
  const callUsd=(i*pi+o*po)/1e6;
  U.in+=i;U.out+=o;U.n++;U.usd+=callUsd;U.lastWon=Math.round(callUsd*(+s.fx||1450));LS.set('usage',U);
- renderUsage();const m=monthUsage();if(m.won>=m.budget*0.8)setTimeout(()=>toast(`이번 달 AI 약 ${m.won.toLocaleString()}원 / 예산 ${m.budget.toLocaleString()}원`,3000),1600)}
+ const log=LS.get('usageLog',{}),mk=monthKey(),e=log[mk]||{usd:0,n:0,in:0,out:0};
+ e.usd=(e.usd||0)+callUsd;e.n=(e.n||0)+1;e.in=(e.in||0)+i;e.out=(e.out||0)+o;log[mk]=e;LS.set('usageLog',log);
+ const C=LS.get('calls',[]);meta=meta||{};
+ C.push({t:new Date().toISOString(),usd:callUsd,i,o,m:used||'',k:meta.k||'etc',tp:meta.tp||'',id:meta.id||0,ti:meta.ti||''});LS.set('calls',C.slice(-400));
+ const w=LS.get('wallet',null);if(w&&w.usd>0){w.spent=(w.spent||0)+callUsd;LS.set('wallet',w)}
+ renderUsage();const m=monthUsage(),left=walletLeft();
+ if(left!=null&&w&&left<=w.usd*0.2)setTimeout(()=>toast(`남은 잔액 추정 $${left.toFixed(2)} · Console에서 확인해 주세요`,3200),1600);
+ else if(m.won>=m.budget*0.8)setTimeout(()=>toast(`이번 달 AI 약 ${m.won.toLocaleString()}원 / 예산 ${m.budget.toLocaleString()}원`,3000),1600)}
+function tagLastCall(id,title){const C=LS.get('calls',[]);if(!C.length)return;const l=C[C.length-1];if(!l.id){l.id=id;l.ti=title||'';LS.set('calls',C)}}
+function usageStats(days){const C=LS.get('calls',[]),n=new Date(),from=days?Date.now()-days*864e5:new Date(n.getFullYear(),n.getMonth(),1).getTime();
+ const L=C.filter(c=>new Date(c.t).getTime()>=from);
+ const grp=key=>{const m={};L.forEach(c=>{const k=key(c)||'기타';m[k]=m[k]||{usd:0,n:0};m[k].usd+=c.usd||0;m[k].n++});return Object.entries(m).sort((a,b)=>b[1].usd-a[1].usd)};
+ return {n:L.length,usd:L.reduce((a,c)=>a+(c.usd||0),0),byKind:grp(c=>KIND[c.k]||''),byTpl:grp(c=>c.tp&&TPL[c.tp]?TPL[c.tp].name:''),byPost:grp(c=>c.ti||'').filter(([k])=>k!=='기타').slice(0,5)}}
+function usageReport(days){const st=usageStats(days),y=new Date().getFullYear(),ys=yearSum(y),left=walletLeft();
+ const line=a=>a.map(([k,v])=>`${k} 약 ${won(v.usd)}원(${v.n}번)`).join(' / ')||'기록 없음';
+ return `[API 사용 요약 · ${days?'최근 '+days+'일':'이번 달'} · 이 기기 기준 추정]\n- 합계: ${st.n}번 · 약 ${won(st.usd)}원\n- 작업별: ${line(st.byKind)}\n- 글 종류별: ${line(st.byTpl)}\n- 많이 쓴 글: ${line(st.byPost)}\n- ${y}년 합계: 약 ${won(ys.usd)}원 (${ys.n}번)`+(left!=null?`\n- 남은 잔액 추정: $${left.toFixed(2)}`:'')}
+function saveWallet(){const v=+$('#wUsd').value;if(!(v>0)){alert('Console에 보이는 잔액을 달러 숫자로 넣어 주세요. (예: 4.85)');return}
+ LS.set('wallet',{usd:v,spent:0,at:new Date().toISOString()});$('#wUsd').value='';renderUsage();toast('잔액을 저장했어요. 지금부터 쓸 때마다 빼서 보여 드려요',2600)}
 function shortModel(id){return MODELS[id]?MODELS[id].short:id}
 function renderUsage(){const m=monthUsage(),b=$('#usageBox'),mini=$('#usageMini'),md=shortModel(LS.get('settings',{}).model||DEF_MODEL);
  const last=m.last!=null?` · 방금 약 ${m.last.toLocaleString()}원`:'';
- if(b)b.innerHTML=`${m.n}번 사용 · 약 <b>${m.won.toLocaleString()}원</b> / 예산 ${m.budget.toLocaleString()}원 (${Math.round(m.won/m.budget*100)}%)${last}`;
- if(mini)mini.textContent=`이번 달 AI 약 ${m.won.toLocaleString()}원 / ${m.budget.toLocaleString()}원 · ${md}${last}`}
+ if(b)b.innerHTML=`<b>이번 달</b> ${m.n}번 사용 · 약 <b>${m.won.toLocaleString()}원</b> / 예산 ${m.budget.toLocaleString()}원 (${Math.round(m.won/m.budget*100)}%)${last}`;
+ if(mini)mini.textContent=`이번 달 AI 약 ${m.won.toLocaleString()}원 / ${m.budget.toLocaleString()}원 · ${md}${last}`;
+ const yb=$('#yearBox');
+ if(yb){const y=new Date().getFullYear(),ys=yearSum(y),w=LS.get('wallet',null),left=walletLeft();
+  yb.innerHTML=`<b>${y}년 합계 (1/1~12/31)</b> ${ys.n}번 · 약 <b>${won(ys.usd)}원</b> ($${ys.usd.toFixed(2)})`
+   +(ys.months.length?`<div class="muted">${ys.months.map(([k,v])=>`${+k.slice(5)}월 약 ${won(v.usd)}원(${v.n||0}번)`).join(' · ')}</div>`:'')
+   +(left!=null?`<div style="margin-top:6px">💳 남은 잔액 추정 <b>$${left.toFixed(2)}</b> (약 ${won(left)}원) <span class="muted">· ${esc(String(w.at||'').slice(0,10))}에 $${esc(w.usd)} 입력</span></div>`
+    :`<div class="muted" style="margin-top:6px">아래에 Console 잔액을 넣으면 남은 금액을 추정해 드려요.</div>`)}
+ const bb=$('#breakBox');if(bb)bb.textContent=usageReport(0)}
+/* ---------- AI 호출 ---------- */
 function apiErr(st,j){const m=(j&&j.error&&j.error.message)||'',ty=(j&&j.error&&j.error.type)||'';let msg,link,lt;
  if(st==='net')msg='인터넷 연결을 확인하고 다시 시도해 주세요.';
  else if(/credit balance/i.test(m)){msg='충전 잔액이 없어요. Console → Billing에서 충전한 뒤 다시 해 주세요. (자동 충전은 꺼 둔 그대로 두세요)';link=CONSOLE_BILLING;lt='💳 Console 충전 화면 열기'}
@@ -604,7 +653,7 @@ function apiErr(st,j){const m=(j&&j.error&&j.error.message)||'',ty=(j&&j.error&&
  else msg=`문제가 생겼어요 (${st}): ${m||'알 수 없는 오류'}`;
  const e=new Error(msg);e.link=link;e.linkText=lt;return e}
 function errHtml(e){return `<div class="warn">${esc(e&&e.message||e)}${e&&e.link?`<br><a class="sm" href="${e.link}" target="_blank" rel="noopener">${esc(e.linkText)}</a>`:''}</div>`}
-async function callClaude(content,maxTokens=16000,effort='medium',model){
+async function callClaude(content,maxTokens=16000,effort='medium',model,meta){
  const s=LS.get('settings',{});
  if(!s.key){alert('설정 탭에서 API 키를 먼저 넣어 주세요.');switchTab('set');throw new Error('API 키를 먼저 넣어 주세요.')}
  const m=monthUsage();if(m.won>=m.budget&&!confirm(`이번 달 예산(${m.budget.toLocaleString()}원)을 넘었어요. 지금 약 ${m.won.toLocaleString()}원 썼어요.\n그래도 진행할까요?`))throw new Error('예산 초과로 취소했어요');
@@ -618,7 +667,7 @@ async function callClaude(content,maxTokens=16000,effort='medium',model){
  await send();
  if(!r.ok&&r.status===400&&body.output_config&&/effort|output_config/i.test(j.error?.message||'')){delete body.output_config;await send()}
  if(!r.ok)throw apiErr(r.status,j);
- trackUsage(j.usage,model);
+ trackUsage(j.usage,model,body.model,meta);
  if(j.stop_reason==='max_tokens')throw new Error('글이 너무 길어서 중간에 끊겼어요. 글 길이를 줄이거나 사진을 줄여서 다시 해 주세요.');
  if(j.stop_reason==='refusal')throw new Error('Claude가 이 요청에는 답하지 않았어요. 메모나 사진을 바꿔서 다시 해 주세요.');
  const t=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
@@ -633,8 +682,9 @@ function styleBlock(k){const st=LS.get('style',{}),L=LS.get('learned',[]),set=LS
  if(t&&t.voice)s+=`\n[이 글 종류의 말투 - 기본 말투와 다르면 이걸 우선]\n${t.voice}\n`;
  if(st.sample)s+=`\n[글쓴이가 직접 쓴 글 - 어휘, 리듬, 말버릇을 따라 할 것]\n${st.sample.slice(-2500)}\n`;
  if(t&&t.sample)s+=`\n[이 글 종류 예시 문단 - 말투만 참고하고 내용·사실·숫자는 절대 가져오지 말 것]\n${t.sample}\n`;
- if(L.length){s+=`\n[글쓴이가 AI 초안을 직접 고친 사례 - 고친 방향을 반영할 것]\n`;
-  L.slice(-6).forEach((l,i)=>{s+=`(${i+1}) 초안: ${l.before.slice(0,300)}\n    → 수정: ${l.after.slice(0,300)}\n`})}
+ if(L.length){const same=k?L.filter(l=>l.tpl===k).slice(-6):[],need=6-same.length,rest=need>0?L.filter(l=>!k||l.tpl!==k).slice(-need):[],pick=[...rest,...same];
+  s+=`\n[글쓴이가 AI 초안을 직접 고친 사례 - 고친 방향을 반영할 것]\n`;
+  pick.forEach((l,i)=>{s+=`(${i+1}) 초안: ${l.before.slice(0,300)}\n    → 수정: ${l.after.slice(0,300)}\n`})}
  s+=`\n[절대 쓰지 말 표현]\n${st.ban||DEFAULT_BAN}\n`;return s}
 /* ---------- 초안 재료 모으기 · 지시문 ---------- */
 let current=null;
@@ -725,9 +775,10 @@ $('#gen').onclick=()=>generate(false);
 async function generate(regen){const x=collect();if(!x)return;
  if(TPL[x.tpl]&&TPL[x.tpl].free){alert('이 글 종류는 웹 검색이 필요해서 무료 모드로만 만들어요.\n아래 "① 지시문 복사"를 눌러 주세요.');return}
  const content=[...photos.map(p=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:p.small.split(',')[1]}})),{type:'text',text:buildPrompt(x,false)}];
+ const meta={k:regen?'regen':'draft',tp:x.tpl,id:regen&&current?current.id:0,ti:regen&&current?current.title:''};
  $('#result').innerHTML='<div class="card loading">✍ 사진 보면서 쓰는 중... (30초~1분)</div>';
  $('#result').scrollIntoView({behavior:'smooth'});
- try{const d=parseJSON(await callClaude(content,16000,'medium'));await applyDraft(d,x,regen)}
+ try{const d=parseJSON(await callClaude(content,16000,'medium',undefined,meta));await applyDraft(d,x,regen);tagLastCall(current.id,current.title)}
  catch(e){$('#result').innerHTML=`<div class="card">${errHtml(e)}</div>`}}
 async function freeCopy(btn){const x=collect();if(!x)return;
  await cp(buildPrompt(x,true),btn);savePending();toast('지시문을 복사했어요. Claude 앱에 붙여넣어 주세요',2500)}
@@ -827,8 +878,8 @@ async function finalize(silent){const c=current;if(!c)return;
  let learnedN=0;
  if(c.original&&c.body.trim()!==c.original.trim()){
   const sp=t=>String(t).split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean),skip=x=>/^\[사진\d+\]$/.test(x)||x==='[지도]'||x===PARTNER_DISC;
-  const pairs=diffPairs(sp(c.original),sp(c.body)).filter(([x,y])=>x!==y&&!skip(x)).map(([x,y])=>({before:x,after:y,at:new Date().toISOString()}));
-  const L=LS.get('learned',[]);L.push(...pairs.slice(0,4));LS.set('learned',L.slice(-20));learnedN=Math.min(pairs.length,4)}
+  const pairs=diffPairs(sp(c.original),sp(c.body)).filter(([x,y])=>x!==y&&!skip(x)).map(([x,y])=>({before:x,after:y,tpl:c.tpl||'',at:new Date().toISOString()}));
+  const L=LS.get('learned',[]);L.push(...pairs.slice(0,4));LS.set('learned',L.slice(-40));learnedN=Math.min(pairs.length,4)}
  c.original=c.body;
  const Q=LS.get('queue',[]),i=Q.findIndex(q=>q.id===c.id),old=i>=0?Q[i]:null;
  if(i>=0)Q[i]={...c};else Q.push({...c});LS.set('queue',Q);
@@ -871,7 +922,7 @@ function richHtml(c){const d=getDeco(),{b,h}=fontSizes(c.tpl),out=[],gray='color
   flushPh();
   const isDisc=head&&discs.some(t=>l.startsWith(t));if(!isDisc)head=false;
   if(l==='[지도]')out.push(P('📍 지도 자리',gray,'center'));
-  else if(/^-{3,}$/.test(l))out.push(d.exp?'<hr>':P('◇',gray,'center'));
+  else if(/^-{3,}$/.test(l))out.push(d.exp?'<hr>':P(DIVIDER,gray,'center'));
   else if(l.startsWith('■ '))out.push(`<p style="line-height:1.8"><span style="font-size:${h}px;color:${d.accent}"><b>${esc(l)}</b></span></p>`);
   else if(isDisc){const p=P('<b>'+esc(l)+'</b>','','center');out.push(d.exp?`<blockquote>${p}</blockquote>`:p)}
   else if(l.startsWith('▶ ')){const grp=[P('<b>'+esc(l)+'</b>')];
@@ -890,7 +941,7 @@ function plainBody(c,simple){const d=getDeco(),out=[];let ph=[],head=true,blank=
   flushPh();
   const isDisc=head&&DISC_TEXTS.some(t=>l.startsWith(t));if(!isDisc&&l!==PARTNER_DISC)head=false;
   if(isDisc&&simple)continue;
-  out.push(l==='[지도]'?'📍 지도 자리':/^-{3,}$/.test(l)?'◇':l);blank=false}
+  out.push(l==='[지도]'?'📍 지도 자리':/^-{3,}$/.test(l)?DIVIDER:l);blank=false}
  flushPh();
  let t=out.join('\n').trim();if(d.sign&&!simple)t+='\n\n'+d.sign;return t}
 function bodyBlocks(c){const discs=[PARTNER_DISC,...DISC_TEXTS],B=[],lines=bodyLines(c);let i=0,head=true,txt=[];
@@ -929,7 +980,7 @@ async function cpRich(html,text,btn){let ok=false;
 /* ---------- 블로그 올리기 ---------- */
 async function startUpload(id){if(id)await openQ(id,true);else await finalize(true);if(!current)return;switchTab('up');renderUpload()}
 function renderUpload(){const c=current,T=tplOf(c.tpl),th=hasThumb(c),groups=photoGroups(c.body),hasMap=c.body.includes('[지도]');
- const isPhone=/Android|iPhone|iPad/i.test(navigator.userAgent),simple=!!getDeco().simple,dk=c.disc||'own';
+ const isPhone=devName()==='폰',simple=!!getDeco().simple,dk=c.disc||'own';
  const discHint=!simple?'':(dk==='none'?`<div class="warn">🏷 이 글은 대가 표시가 없어요. 간편 템플릿의 <b>내돈내산</b> 상자는 지워 주세요.</div>`
   :dk==='own'?`<div class="warn">🏷 간편 템플릿 맨 위 상자의 <b>내돈내산</b>은 그대로 두세요.</div>`
   :`<div class="warn">🏷 협찬·제공 글이에요. 템플릿 맨 위 상자의 글을 아래 문장으로 꼭 바꿔 주세요.</div><button class="sm" onclick="cp(discLine(current),this)">🏷 대가 표시 문장 복사</button>`)
@@ -964,7 +1015,7 @@ function renderUpload(){const c=current,T=tplOf(c.tpl),th=hasThumb(c),groups=pho
   ${c.coupang&&c.coupang.status!=='완료'?`<button class="btn cp" onclick="renderCp()">🛒 이어서 쿠팡 리뷰 올리기</button>`:''}
  </div>`}
 function tagText(){return current.tags.map(t=>'#'+t.replace(/\s/g,'')).join(' ')}
-function markDone(){setStatus(current.id,q=>q.status='발행완료');current.status='발행완료';toast('블로그 완료!');
+function markDone(){const at=new Date().toISOString();setStatus(current.id,q=>{q.status='발행완료';q.doneAt=at});current.status='발행완료';current.doneAt=at;toast('블로그 완료!');
  if(current.coupang&&current.coupang.status!=='완료'){if(confirm('쿠팡 리뷰도 이어서 올릴까요?'))return renderCp()}switchTab('queue')}
 /* ---------- 쿠팡 리뷰 올리기 ---------- */
 async function startCp(id){if(id)await openQ(id,true);else await finalize(true);if(!current?.coupang){alert('쿠팡 리뷰가 없는 글이에요');return}switchTab('up');renderCp()}
@@ -1036,14 +1087,14 @@ function saveStyle(silent){LS.set('style',{end:$('#s_end').value,emo:$('#s_emo')
 async function styleTest(){saveStyle(true);$('#stOut').innerHTML='<div class="loading">세 가지 말투로 써보는 중...</div>';
  const p=`${styleBlock()}\n위 글쓴이 설정으로 '주말에 아이랑 새로 생긴 실내 놀이터에 다녀온 이야기'의 블로그 첫 문단(3~4문장)을 써줘.
 1번은 설정에 최대한 충실하게, 2번은 더 담백하고 정보 위주로, 3번은 더 수다스럽고 친근하게. 다른 말 없이 JSON만: {"opts":["1번","2번","3번"]}`;
- try{const d=parseJSON(await callClaude([{type:'text',text:p}],4000,'low'));
+ try{const d=parseJSON(await callClaude([{type:'text',text:p}],4000,'low',undefined,{k:'style'}));
   $('#stOut').innerHTML=d.opts.map((o,i)=>`<div class="opt" onclick="pickStyle(${i})"><b>${['설정 그대로','더 담백하게','더 수다스럽게'][i]}</b><br><span id="opt${i}">${esc(o)}</span></div>`).join('')+'<p class="muted">제일 나다운 걸 눌러 주세요.</p>'}
  catch(e){$('#stOut').innerHTML=errHtml(e)}}
 function pickStyle(i){const t=$('#opt'+i).textContent;
  $('#stOut').innerHTML=`<label>내 말투에 더 가깝게 살짝 고쳐 주세요</label><textarea id="stEdit">${esc(t)}</textarea><button class="btn" onclick="saveStylePick()">이걸 내 말투 샘플로 저장</button>`}
 function saveStylePick(){const t=$('#stEdit').value.trim();if(!t)return;$('#s_sample').value=($('#s_sample').value+'\n\n'+t).trim();saveStyle(true);$('#stOut').innerHTML='<p class="muted">✅ 샘플에 추가했어요.</p>'}
-function renderLearned(){const L=LS.get('learned',[]);$('#lCount').textContent=`(${L.length}개, 최근 6개 반영 중)`;
- $('#learnedList').innerHTML=L.slice().reverse().map((l,ri)=>{const i=L.length-1-ri;return `<div class="item"><div class="muted">초안: ${esc(l.before.slice(0,80))}…</div><div>→ ${esc(l.after.slice(0,80))}…</div><button class="sm" onclick="delL(${i})">삭제</button></div>`}).join('')||'<p class="muted">아직 없어요.</p>'}
+function renderLearned(){const L=LS.get('learned',[]);$('#lCount').textContent=`(${L.length}개 · 초안마다 같은 글 종류에서 고친 것부터 6개 반영)`;
+ $('#learnedList').innerHTML=L.slice().reverse().map((l,ri)=>{const i=L.length-1-ri,tn=l.tpl&&TPL[l.tpl]?TPL[l.tpl].name+' · ':'';return `<div class="item"><div class="muted">${esc(tn)}초안: ${esc(l.before.slice(0,80))}…</div><div>→ ${esc(l.after.slice(0,80))}…</div><button class="sm" onclick="delL(${i})">삭제</button></div>`}).join('')||'<p class="muted">아직 없어요.</p>'}
 function delL(i){const L=LS.get('learned',[]);L.splice(i,1);LS.set('learned',L);renderLearned()}
 /* ---------- 글 종류별 설정 ---------- */
 function tcInit(){$('#tcSel').innerHTML=Object.entries(TPL).filter(([k,t])=>!t.hidden).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join('');loadTc()}
@@ -1075,7 +1126,8 @@ function loadDeco(){const d=getDeco();$('#dAccent').value=/^#[0-9a-f]{6}$/i.test
 function saveDeco(){LS.set('deco',{accent:$('#dAccent').value||'#1e2a5a',sign:$('#dSign').value.trim(),exp:$('#dExp').checked,simple:$('#dSimple').checked});toast('꾸밈을 저장했어요')}
 function okPrompts(){return LS.get('prompts',[]).filter(p=>p&&p.text&&p.text.trim())}
 function renderChips(){const el=$('#chips');if(!el)return;const P=okPrompts();
- el.innerHTML=P.length?'<span class="muted">요청문 복사: </span>'+P.map((p,i)=>`<button class="sm" onclick="cpPrompt(${i},this)">📋 ${esc(p.name||'요청문')}</button>`).join(''):''}
+ el.innerHTML='<span class="muted">Claude 앱에 붙여넣을 것: </span>'+P.map((p,i)=>`<button class="sm" onclick="cpPrompt(${i},this)">📋 ${esc(p.name||'요청문')}</button>`).join('')
+  +`<button class="sm" onclick="cp(usageReport(7),this)">📊 API 사용 요약(7일)</button>`}
 function cpPrompt(i,btn){const p=okPrompts()[i];if(p)cp(p.text,btn)}
 function renderPrompts(){const P=LS.get('prompts',[]);
  $('#pList').innerHTML=P.map((p,i)=>`<div class="item"><input value="${esc(p.name)}" placeholder="이름 (예: 아침 이슈)" oninput="editPrompt(${i},'name',this.value)"><textarea style="margin-top:6px" placeholder="요청문 내용" oninput="editPrompt(${i},'text',this.value)">${esc(p.text)}</textarea><button class="sm" onclick="delPrompt(${i})">삭제</button></div>`).join('')||'<p class="muted">아직 없어요.</p>';
@@ -1083,20 +1135,34 @@ function renderPrompts(){const P=LS.get('prompts',[]);
 function editPrompt(i,f,v){const P=LS.get('prompts',[]);if(!P[i])return;P[i][f]=v;LS.set('prompts',P);renderChips()}
 function addPrompt(){const P=LS.get('prompts',[]);P.push({name:'',text:''});LS.set('prompts',P);renderPrompts()}
 function delPrompt(i){if(!confirm('이 요청문을 지울까요?'))return;const P=LS.get('prompts',[]);P.splice(i,1);LS.set('prompts',P);renderPrompts()}
+/* ---------- 백업 · 내보내기 ---------- */
 function exportData(){const {key,...rest}=LS.get('settings',{});
- const d={ver:VER,style:LS.get('style',{}),learned:LS.get('learned',[]),queue:LS.get('queue',[]),tplCustom:LS.get('tplCustom',{}),blogDesc:rest.blogDesc||'',settings:rest,usage:LS.get('usage',{}),deco:LS.get('deco',{}),prompts:LS.get('prompts',[]),logo:LS.get('logo','')};
- const n=new Date(),dev=/Android|iPhone|iPad/i.test(navigator.userAgent)?'폰':'PC',md=String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download=`블로그비서_백업_${dev}_${md}.json`;a.click()}
-function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);
+ const d={ver:VER,style:LS.get('style',{}),learned:LS.get('learned',[]),queue:LS.get('queue',[]),tplCustom:LS.get('tplCustom',{}),blogDesc:rest.blogDesc||'',settings:rest,usage:LS.get('usage',{}),usageLog:LS.get('usageLog',{}),calls:LS.get('calls',[]),deco:LS.get('deco',{}),prompts:LS.get('prompts',[]),logo:LS.get('logo','')};
+ saveFile(JSON.stringify(d,null,1),`블로그비서_백업_${devName()}_${mmdd()}.json`,'application/json')}
+function importData(inp,merge){const f=inp.files[0];if(!f)return;inp.value='';const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);
+ if(merge){const Q=LS.get('queue',[]),ids=new Set(Q.map(q=>q.id)),add=(Array.isArray(d.queue)?d.queue:[]).filter(q=>q&&q.id&&!ids.has(q.id));
+  LS.set('queue',Q.concat(add));updateBadge();if($('#queue').classList.contains('on'))renderQueue();alert(`이 기기에 없던 글 ${add.length}개를 더했어요. (사진은 들어오지 않아요)`);return}
  if(d.style)LS.set('style',d.style);if(d.learned)LS.set('learned',d.learned);if(d.queue)LS.set('queue',d.queue);if(d.tplCustom)LS.set('tplCustom',d.tplCustom);
  const s=LS.get('settings',{});
  if(d.settings)LS.set('settings',{...s,...d.settings,key:s.key||''});
  else if(d.blogDesc){s.blogDesc=d.blogDesc;LS.set('settings',s)}
  if(d.usage&&d.usage.month===monthKey()){const u=LS.get('usage',{});if(u.month!==d.usage.month||(d.usage.usd||0)>(u.usd||0))LS.set('usage',d.usage)}
+ if(d.usageLog){const log=LS.get('usageLog',{});Object.keys(d.usageLog).forEach(k=>{if(!log[k]||(d.usageLog[k].usd||0)>(log[k].usd||0))log[k]=d.usageLog[k]});LS.set('usageLog',log)}
+ if(Array.isArray(d.calls)&&!LS.get('calls',[]).length)LS.set('calls',d.calls);
  if(d.deco)LS.set('deco',d.deco);if(Array.isArray(d.prompts))LS.set('prompts',d.prompts);if(d.logo)LS.set('logo',d.logo);
  loadStyle();loadSet();loadTc();loadDeco();renderPrompts();applyLogo();updateBadge();alert('불러왔어요')}catch(e){alert('백업 파일이 올바르지 않아요')}};r.readAsText(f)}
+function exportCsv(){const Q=LS.get('queue',[]).slice().sort((a,b)=>String(a.created||'').localeCompare(String(b.created||'')));
+ if(!Q.length){alert('보관함에 글이 없어요');return}
+ const dev=devName(),day=s=>s?String(s).slice(0,10):'';
+ const head=['순번','분야','글 종류','만든 날짜','올린 날짜','발행 예정','상태','제목','전체 평가','세부 별점','가게·제품·영화 이름','여행·연재','태그','본문 글자 수','기기'];
+ const rows=Q.map((q,i)=>{const T=tplOf(q.tpl);return [i+1,T.ncat||q.cat||'',T.name||'',day(q.created),day(q.doneAt),q.schedule?String(q.schedule).replace('T',' '):'',q.status||'',q.title||'',q.rate||'',
+  Object.entries(q.scores||{}).map(([a,v])=>a+' '+v).join(' / '),(q.place&&q.place.name)||q.cpName||(q.movie&&q.movie.title)||'',
+  q.trip?`${q.trip.name} ${q.trip.kind==='guide'?'가이드':q.trip.day+'일차'}`:q.series?`${q.series.name} ${q.series.no}회`:'',
+  (q.tags||[]).join(' '),String(q.body||'').replace(/\[사진\d+\]|\[지도\]|\s/g,'').length,dev]});
+ const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ saveFile('\ufeff'+[head,...rows].map(r=>r.map(cell).join(',')).join('\r\n'),`블로그비서_글목록_${dev}_${mmdd()}.csv`,'text/csv;charset=utf-8')}
 /* ---------- 시작 ---------- */
-loadStyle();loadSet();tcInit();loadDeco();renderPrompts();updateBadge();applyLogo();
+seedLog();loadStyle();loadSet();tcInit();loadDeco();renderPrompts();updateBadge();applyLogo();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 {const p=pending();if(p.over.length||p.today.length)switchTab('queue')}
 restorePending();
