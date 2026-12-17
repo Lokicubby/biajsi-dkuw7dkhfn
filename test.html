@@ -73,7 +73,7 @@ details summary{cursor:pointer;padding:6px 0}
 </head>
 <body>
 <header>
- <h1>📝 블로그 비서 <small id="ver"></small></h1>
+ <h1><img id="logoImg" alt="" width="22" height="22" style="border-radius:6px;vertical-align:-4px;margin-right:6px">블로그 비서 <small id="ver"></small></h1>
  <nav>
   <button data-t="write" class="on">새 글</button>
   <button data-t="queue">보관함<span class="badge" id="badge" style="display:none"></span></button>
@@ -250,13 +250,26 @@ details summary{cursor:pointer;padding:6px 0}
  </div>
  <div class="card">
   <b>🎨 올릴 때 꾸밈</b>
-  <p class="muted">[본문 전체 복사 (서식 포함)]에 쓰는 설정이에요. 글자 크기는 내 말투 탭 → 글 종류별 설정의 "글자 크기 안내" 숫자를 따라가요.</p>
+  <p class="muted">소제목 색과 서명은 [서식 포함 전체 복사 (PC용)]에 쓰여요. 글자 크기는 내 말투 탭 → 글 종류별 설정의 "글자 크기 안내" 숫자를 따라가요.</p>
   <div class="row">
    <div style="flex:.4"><label>소제목 색</label><input id="dAccent" type="color" style="height:44px;padding:4px"></div>
    <div><label>글 끝 서명 (비우면 없음)</label><input id="dSign" placeholder="예: 블로그 이름"></div>
   </div>
-  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="dExp" style="width:auto"> 🧪 상자(인용구)·구분선도 넣어 보기 (실험)</label>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="dSimple" style="width:auto"> 📱 폰에서 간편 템플릿을 써요 (대가 표시 줄과 서명은 템플릿에 있으니 복사할 때 빼요)</label>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="dExp" style="width:auto"> 🧪 PC 서식 복사에 상자(인용구)·구분선도 넣어 보기 (실험)</label>
   <button class="btn" onclick="saveDeco()">💾 꾸밈 저장</button>
+ </div>
+ <div class="card">
+  <b>🖼 앱 로고</b>
+  <p class="muted">위 제목 옆과 홈 화면 아이콘에 쓰여요. 이 기기에만 저장되고 코드에는 들어가지 않아요. 아이 얼굴·실명이 보이는 사진은 쓰지 마세요.</p>
+  <div style="display:flex;align-items:center;gap:12px;margin-top:8px">
+   <img id="logoPv" alt="" width="64" height="64" style="border-radius:14px;border:1px solid var(--line)">
+   <div>
+    <label class="sm" style="display:inline-block;color:var(--ink);margin:0">사진에서 고르기<input type="file" accept="image/*" onchange="pickLogo(this)" style="display:none"></label>
+    <button class="sm" onclick="resetLogo()">기본 로고로</button>
+   </div>
+  </div>
+  <p class="muted">홈 화면 아이콘은 바로가기를 지우고 다시 추가해야 바뀌어요.</p>
  </div>
  <div class="card">
   <b>📋 요청문 보관함</b>
@@ -275,12 +288,12 @@ details summary{cursor:pointer;padding:6px 0}
    <div><label>입력 단가 ($/100만 토큰)</label><input id="pIn" type="number" step="0.01"></div>
    <div><label>출력 단가 ($/100만 토큰)</label><input id="pOut" type="number" step="0.01"></div>
   </div>
-  <p class="muted">이 폰에서 API로 쓴 것만 센 추정치예요(무료 모드는 0원). 정확한 금액은 platform.claude.com 사용량 화면에서 확인하세요.</p>
+  <p class="muted">이 기기에서 API로 쓴 것만 센 추정치예요(무료 모드는 0원). 정확한 금액은 platform.claude.com 사용량 화면에서 확인하세요.</p>
   <button class="btn" onclick="saveSet()">💾 저장</button>
  </div>
  <div class="card">
   <b>백업</b>
-  <p class="muted">말투·글 종류 설정·보관함 글·설정·꾸밈·요청문을 파일로 저장 (사진·API 키 제외).</p>
+  <p class="muted">말투·글 종류 설정·보관함 글·설정·꾸밈·요청문·로고를 파일로 저장 (사진·API 키 제외). 불러오면 이 기기 내용을 덮어써요.</p>
   <button class="sm" onclick="exportData()">⬇ 백업 내려받기</button>
   <label class="sm" style="display:inline-block;color:var(--ink);margin:4px 0 0">⬆ 백업 불러오기<input type="file" accept=".json" onchange="importData(this)" style="display:none"></label>
  </div>
@@ -288,8 +301,9 @@ details summary{cursor:pointer;padding:6px 0}
 </section>
 </main>
 <script>
-const VER='v5.0';
-const CHANGELOG=`v5.0 (12/17) 올리기 간소화(본문 전체를 서식 포함 한 번에 복사: 소제목 색·크기·굵기, 사진 자리 표시, 글 끝 서명), 무료 모드(지시문 복사 → Claude 앱 → 답 붙여넣기, 다른 데서 써 온 글 넣기), 초안 자동 저장, [초안 만들기]는 항상 새 글로(덮어쓰기 방지), 대가 표시 고르기(맨 첫 줄 자동), 이슈·정보 글 종류(무료 모드 전용), 요청문 보관함, 비슷한 사진 2~3장 묶기, 말투 학습 문단 비교 개선, 백업에 설정·사용 기록·꾸밈·요청문 포함(키 제외)·파일 이름에 기기·날짜, 글 종류별 네이버 카테고리 안내, 주문 캡처는 저렴한 모델로, 저장 공간 보호 요청
+const VER='v5.1';
+const CHANGELOG=`v5.1 (12/17) 올리기 방식 3가지(본문 한 번에 복사 · 내 템플릿에 칸마다 붙여넣기 · PC용 서식 포함 복사, 기기에 맞는 것이 맨 위), 글자 복사에 사진·지도 자리 표시, 간편 템플릿 사용 설정(대가 표시 줄·서명 빼기, 협찬 글 안내), 앱 로고(제목 옆·홈 화면 아이콘, 직접 고르기), 백업에 로고 포함
+v5.0 (12/17) 본문 전체 서식 포함 복사(소제목 색·크기·굵기, 사진 자리 표시, 글 끝 서명), 무료 모드(지시문 복사 → Claude 앱 → 답 붙여넣기, 다른 데서 써 온 글 넣기), 초안 자동 저장, [초안 만들기]는 항상 새 글로(덮어쓰기 방지), 대가 표시 고르기(맨 첫 줄 자동), 이슈·정보 글 종류(무료 모드 전용), 요청문 보관함, 비슷한 사진 2~3장 묶기, 말투 학습 문단 비교 개선, 백업에 설정·사용 기록·꾸밈·요청문 포함(키 제외)·파일 이름에 기기·날짜, 글 종류별 네이버 카테고리 안내, 주문 캡처는 저렴한 모델로, 저장 공간 보호 요청
 v4.2 (11/19) Sonnet 5.5에 맞춰 생각 강도·답 길이 한도 조정(끊김·비용 줄임), 모델 드롭다운(고르면 단가 자동·바로 적용), 요청마다 그때 모델 가격으로 비용 계산·방금 쓴 금액 표시, 오류 한국어 안내(잔액 부족·키 오류·서버 바쁨 등 + Console 바로가기), 검색 엔진 노출 차단
 v4.1 (11/17) 입력칸 예시 문구를 일반 문구로 교체 (기능 변화 없음)
 v4 (11/15) 글 종류 개편(제품·신상 리뷰/맛집/여행/학습지·엄마표/아이 체험 기록/영화), 글 종류별 말투·제목·흐름·메모·별점 항목 직접 수정, 대표 사진 글자 넣기, 별점 포인트·재구매각, 제품 정보 블록, 매장 정보와 지도 자리, 여행 일차별 글·가이드편, 태그 3단계, 글자 크기 안내, 이번 달 AI 사용 금액·예산 경고
@@ -319,6 +333,7 @@ const DISC={own:['내돈내산 (직접 구매·경험)','내돈내산'],
  trial:['체험단','체험단으로 선정되어 제품(서비스)을 무료로 제공받아 작성한 글입니다.'],
  sale:['할인을 받음','업체로부터 할인을 받아 구매하고 작성한 글입니다.'],
  none:['표시 없음 (이슈·기록 글)','']};
+const DISC_TEXTS=Object.values(DISC).map(v=>v[1]).filter(Boolean);
 const GEN_LABEL='✨ 초안 만들기 (API)';
 const FORM=['cat','mood','rate','len','kw','memo','disc','cpName','cpLink','srName','srNo','mvTitle','mvSpoil','trName','trKind','trDay','plName','plInfo'];
 const FONTS={bhs:['블랙한산스','"Black Han Sans"',''],dh:['도현','"Do Hyeon"',''],jua:['주아','"Jua"',''],sys:['기본 굵게','sans-serif','900 ']};
@@ -533,6 +548,31 @@ async function shareOrSave(files,btn){if(!files.length)return;
  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});mark(btn)}catch(e){}}
  else{files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()},i*400));mark(btn);toast('사진을 번호순으로 저장했어요')}}
 async function saveThumbImg(btn){const d=await thumbData(current.thumb);if(!d){alert('대표 글자를 먼저 적어 주세요');return}shareOrSave([await dataFile(d,'00_대표.jpg')],btn)}
+/* ---------- 앱 로고 ---------- */
+function rrect(g,x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)}
+function defaultIcon(S){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),u=S/100;
+ g.fillStyle='#03c75a';g.fillRect(0,0,S,S);
+ g.fillStyle='#ffffff';rrect(g,27*u,20*u,46*u,60*u,7*u);g.fill();
+ g.fillStyle='#03c75a';[[34,32],[46,32],[58,20]].forEach(([y,w])=>{rrect(g,34*u,y*u,w*u,5*u,2.5*u);g.fill()});
+ return c.toDataURL('image/png')}
+async function iconFrom(src,S,type,q){const img=await loadImg(src),c=document.createElement('canvas');c.width=c.height=S;
+ const g=c.getContext('2d'),s=Math.max(S/img.width,S/img.height),w=img.width*s,h=img.height*s;
+ g.fillStyle='#ffffff';g.fillRect(0,0,S,S);g.drawImage(img,(S-w)/2,(S-h)/2,w,h);return c.toDataURL(type||'image/png',q)}
+function setLink(rel,href,sizes){let l=document.querySelector(`link[rel="${rel}"]`);
+ if(!l){l=document.createElement('link');l.rel=rel;document.head.appendChild(l)}
+ if(sizes)l.setAttribute('sizes',sizes);l.href=href}
+async function applyLogo(){const custom=LS.get('logo','');let i192='',i512='',type='image/png';
+ try{if(custom){i192=await iconFrom(custom,192,'image/jpeg',0.9);i512=await iconFrom(custom,512,'image/jpeg',0.88);type='image/jpeg'}}catch(e){i192=''}
+ if(!i192){i192=defaultIcon(192);i512=defaultIcon(512);type='image/png'}
+ const lg=$('#logoImg');if(lg)lg.src=i192;const pv=$('#logoPv');if(pv)pv.src=i192;
+ setLink('icon',i192,'192x192');setLink('apple-touch-icon',i192);
+ try{const mani={name:'블로그 비서',short_name:'블로그 비서',start_url:location.href.split('#')[0].split('?')[0],display:'standalone',background_color:'#faf8f5',theme_color:'#03c75a',
+  icons:[{src:i192,sizes:'192x192',type,purpose:'any'},{src:i512,sizes:'512x512',type,purpose:'any'}]};
+  setLink('manifest','data:application/manifest+json,'+encodeURIComponent(JSON.stringify(mani)))}catch(e){}}
+async function pickLogo(inp){const f=inp.files[0];if(!f)return;inp.value='';
+ try{const d=await resize(f,512,0.9);LS.set('logo',await iconFrom(d,256,'image/jpeg',0.9));await applyLogo();toast('로고를 바꿨어요')}
+ catch(e){alert('읽을 수 없는 사진이에요')}}
+function resetLogo(){try{localStorage.removeItem('logo')}catch(e){}applyLogo();toast('기본 로고로 돌렸어요')}
 /* ---------- AI ---------- */
 function monthKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function legacyUsd(u,s){return ((u.in||0)*(+s.pIn||P_IN)+(u.out||0)*(+s.pOut||P_OUT))/1e6}
@@ -812,17 +852,17 @@ const APPS={blog:['com.nhn.android.blog','https://m.blog.naver.com'],coupang:['c
 function openApp(k,btn){mark(btn);const [pkg,url]=APPS[k];
  if(/Android/i.test(navigator.userAgent))location.href=`intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${pkg};S.browser_fallback_url=${encodeURIComponent(url)};end`;
  else window.open(url,'_blank')}
-/* ---------- 서식 포함 복사 ---------- */
-function getDeco(){return {accent:'#1e2a5a',sign:'',exp:false,...(LS.get('deco',{})||{})}}
+/* ---------- 본문 복사 (글자 · 서식 · 칸마다) ---------- */
+function getDeco(){return {accent:'#1e2a5a',sign:'',exp:false,simple:false,...(LS.get('deco',{})||{})}}
 function fontSizes(k){const f=tplOf(k).font||'';return {b:+((f.match(/본문\s*(\d+)/)||[])[1])||16,h:+((f.match(/소제목\s*(\d+)/)||[])[1])||19}}
+function bodyLines(c){return String(c.body).replace(/\r/g,'').split('\n').map(l=>l.trim())}
 function photoGroups(body){const g=[];let cur=null;
  String(body).split('\n').forEach(l=>{const t=l.trim(),m=t.match(/^\[사진(\d+)\]$/);
   if(m){if(!cur){cur=[];g.push(cur)}cur.push(+m[1])}else if(t)cur=null});return g}
 function richHtml(c){const d=getDeco(),{b,h}=fontSizes(c.tpl),out=[],gray='color:#999999;';
  const P=(t,st,al)=>`<p style="line-height:1.8;${al?'text-align:'+al+';':''}"><span style="font-size:${b}px;${st||''}">${t}</span></p>`;
  const BR=`<p><span style="font-size:${b}px"><br></span></p>`;
- const discs=[PARTNER_DISC,...Object.values(DISC).map(v=>v[1]).filter(Boolean)];
- const lines=String(c.body).replace(/\r/g,'').split('\n').map(l=>l.trim());
+ const discs=[PARTNER_DISC,...DISC_TEXTS],lines=bodyLines(c);
  let i=0,blank=true,ph=[],head=true;
  const flushPh=()=>{if(ph.length){out.push(P('📷 사진 '+ph.join(' · ')+' 자리',gray,'center'));out.push(BR);ph=[];blank=true}};
  while(i<lines.length){const l=lines[i],m=l.match(/^\[사진(\d+)\]$/);
@@ -842,7 +882,40 @@ function richHtml(c){const d=getDeco(),{b,h}=fontSizes(c.tpl),out=[],gray='color
  flushPh();
  if(d.sign){out.push(BR);out.push(`<p style="line-height:1.8;text-align:center"><span style="font-size:13px;color:#999999">${esc(d.sign)}</span></p>`)}
  return out.join('')}
-function plainBody(c){const d=getDeco();return String(c.body).replace(/\[사진(\d+)\]/g,'(사진$1)').replace(/\[지도\]/g,'(지도)')+(d.sign?'\n\n'+d.sign:'')}
+function plainBody(c,simple){const d=getDeco(),out=[];let ph=[],head=true,blank=true;
+ const flushPh=()=>{if(ph.length){out.push('📷 사진 '+ph.join(' · ')+' 자리','');ph=[];blank=true}};
+ for(const l of bodyLines(c)){const m=l.match(/^\[사진(\d+)\]$/);
+  if(m){ph.push(m[1]);continue}
+  if(!l){if(!ph.length&&!blank){out.push('');blank=true}continue}
+  flushPh();
+  const isDisc=head&&DISC_TEXTS.some(t=>l.startsWith(t));if(!isDisc&&l!==PARTNER_DISC)head=false;
+  if(isDisc&&simple)continue;
+  out.push(l==='[지도]'?'📍 지도 자리':/^-{3,}$/.test(l)?'◇':l);blank=false}
+ flushPh();
+ let t=out.join('\n').trim();if(d.sign&&!simple)t+='\n\n'+d.sign;return t}
+function bodyBlocks(c){const discs=[PARTNER_DISC,...DISC_TEXTS],B=[],lines=bodyLines(c);let i=0,head=true,txt=[];
+ const flushT=()=>{const t=txt.join('\n').trim();if(t)B.push({k:'text',t});txt=[]};
+ while(i<lines.length){const l=lines[i],m=l.match(/^\[사진(\d+)\]$/);
+  if(!l){txt.push('');i++;continue}
+  const isDisc=head&&discs.some(t=>l.startsWith(t));if(!isDisc)head=false;
+  if(m){flushT();const last=B[B.length-1];if(last&&last.k==='photo')last.n.push(+m[1]);else B.push({k:'photo',n:[+m[1]]})}
+  else if(isDisc){flushT();B.push({k:'disc',t:l})}
+  else if(l==='[지도]'){flushT();B.push({k:'map'})}
+  else if(/^-{3,}$/.test(l)){flushT();B.push({k:'hr'})}
+  else if(l.startsWith('■ ')){flushT();B.push({k:'h',t:l})}
+  else if(l.startsWith('▶ ')){flushT();const g=[l];while(i+1<lines.length&&lines[i+1].startsWith('· ')){i++;g.push(lines[i])}B.push({k:'box',t:g.join('\n')})}
+  else txt.push(l);
+  i++}
+ flushT();return B}
+function discLine(c){const b=bodyBlocks(c).find(b=>b.k==='disc'&&b.t!==PARTNER_DISC);return b?b.t:((DISC[c.disc]||[])[1]||'')}
+let segs=[];
+function blocksHtml(c){segs=[];const lab={disc:'🏷 맨 위 표시 글',h:'📌 소제목',box:'🗂 정보 상자',text:'📋 내용'};
+ return bodyBlocks(c).map(b=>{
+  if(b.k==='photo')return `<div class="photoStep">${b.n.map(n=>photos[n-1]?`<img src="${photos[n-1].small}">`:'').join('')}<span>여기에 <b>사진 ${b.n.join(' · ')}</b> 넣기</span></div>`;
+  if(b.k==='map')return `<div class="photoStep map">📍 <span>여기에 <b>장소(지도)</b> 넣기</span></div>`;
+  if(b.k==='hr')return `<p class="muted" style="text-align:center">— 구분선 자리 —</p>`;
+  segs.push(b.t);const i=segs.length-1;
+  return `<button class="big" onclick="cp(segs[${i}],this)">${lab[b.k]} 복사<small>${esc(b.t.replace(/\n/g,' ').slice(0,50))}</small></button>`}).join('')}
 async function cpRich(html,text,btn){let ok=false;
  try{if(navigator.clipboard&&window.ClipboardItem){
   await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);ok=true}}catch(e){}
@@ -854,13 +927,16 @@ async function cpRich(html,text,btn){let ok=false;
  if(!ok)return cp(text,btn);
  mark(btn);toast('서식 포함해서 복사했어요')}
 /* ---------- 블로그 올리기 ---------- */
-let segs=[];
 async function startUpload(id){if(id)await openQ(id,true);else await finalize(true);if(!current)return;switchTab('up');renderUpload()}
-function renderUpload(){const c=current,T=tplOf(c.tpl),th=hasThumb(c),groups=photoGroups(c.body),hasMap=c.body.includes('[지도]');segs=[];let html='';
- c.body.split(/(\[사진\d+\]|\[지도\])/).forEach(p=>{const m=p.match(/^\[사진(\d+)\]$/);
-  if(m){const ph=photos[m[1]-1];html+=`<div class="photoStep">${ph?`<img src="${ph.small}">`:''}<span>여기에 <b>사진 ${m[1]}</b> 넣기</span></div>`}
-  else if(p==='[지도]'){html+=`<div class="photoStep map">📍 <span>여기에 <b>장소(지도)</b> 넣기</span></div>`}
-  else if(p.trim()){segs.push(p.trim());const i=segs.length-1;html+=`<button class="big" onclick="cp(segs[${i}],this)">📋 글 ${i+1} 복사<small>${esc(segs[i].slice(0,50))}</small></button>`}});
+function renderUpload(){const c=current,T=tplOf(c.tpl),th=hasThumb(c),groups=photoGroups(c.body),hasMap=c.body.includes('[지도]');
+ const isPhone=/Android|iPhone|iPad/i.test(navigator.userAgent),simple=!!getDeco().simple,dk=c.disc||'own';
+ const discHint=!simple?'':(dk==='none'?`<div class="warn">🏷 이 글은 대가 표시가 없어요. 간편 템플릿의 <b>내돈내산</b> 상자는 지워 주세요.</div>`
+  :dk==='own'?`<div class="warn">🏷 간편 템플릿 맨 위 상자의 <b>내돈내산</b>은 그대로 두세요.</div>`
+  :`<div class="warn">🏷 협찬·제공 글이에요. 템플릿 맨 위 상자의 글을 아래 문장으로 꼭 바꿔 주세요.</div><button class="sm" onclick="cp(discLine(current),this)">🏷 대가 표시 문장 복사</button>`)
+  +(c.cpLink?`<div class="warn">🛒 쿠팡 파트너스 고지 줄은 붙여넣은 뒤 맨 위(상자 위)로 옮겨 주세요.</div>`:'');
+ const easy=`<button class="big" onclick="cp(plainBody(current,${simple}),this)">📋 본문 한 번에 복사${isPhone?'':' (글자만)'}<small>${simple?'간편 템플릿을 불러온 뒤 본문 자리에 붙여넣기':'본문 칸을 길게 눌러 붙여넣기'}</small></button>${discHint}`;
+ const rich=`<button class="big" onclick="cpRich(richHtml(current),plainBody(current,false),this)">✨ 서식 포함 전체 복사 (PC용)<small>PC 네이버 글쓰기에 붙여넣으면 소제목 색·크기가 같이 들어가요</small></button>`;
+ const careful=`<details><summary class="muted">🎨 공들일 글: 내 템플릿에 칸마다 붙여넣기</summary><div class="warn">네이버 글쓰기 → 템플릿 → 내 템플릿에서 이 글에 맞는 템플릿을 불러온 다음, 위에서부터 (괄호) 자리를 하나씩 바꿔 주세요. 안 쓰는 칸은 지우면 돼요.</div>${blocksHtml(c)}</details>`;
  const d=c.schedule?new Date(c.schedule):null;
  $('#upBox').innerHTML=`<div class="card">
   <button class="sm" onclick="switchTab('queue')">← 보관함</button>
@@ -872,17 +948,13 @@ function renderUpload(){const c=current,T=tplOf(c.tpl),th=hasThumb(c),groups=pho
   ${T.ncat?`<div class="warn">🗂 발행할 때 카테고리는 <b>${esc(T.ncat)}</b></div>`:''}
   <p class="stepT">STEP 2 · 제목</p>
   <button class="big" onclick="cp(current.title,this)">📋 제목 복사<small>${esc(c.title)}</small></button>
-  <p class="stepT">STEP 3 · 본문 (한 번에)</p>
-  <button class="big" onclick="cpRich(richHtml(current),plainBody(current),this)">✨ 본문 전체 복사 (서식 포함)<small>본문 칸을 길게 눌러 붙여넣기 · 소제목 색·크기가 같이 들어가요</small></button>
-  <button class="sm" onclick="cp(plainBody(current),this)">글자만 복사</button>
-  <details><summary class="muted">붙여넣은 모습 미리 보기</summary><div class="pvBox">${richHtml(c)}</div></details>
-  <details><summary class="muted">칸마다 따로 복사하기 (예전 방식)</summary>
-   <div class="warn">🔠 글자 크기 <b>${esc(T.font)}</b><br>본문 첫 칸을 누르고 글자 크기를 먼저 바꾼 다음 붙여넣으세요. 소제목(■)은 붙여넣은 뒤 그 줄만 골라 키워 주세요.</div>
-   ${html}</details>
+  <p class="stepT">STEP 3 · 본문</p>
+  ${isPhone?easy+careful+`<details><summary class="muted">💻 PC에서 올릴 때</summary>${rich}</details>`:rich+easy+careful}
+  <details><summary class="muted">서식 포함 복사 미리 보기</summary><div class="pvBox">${richHtml(c)}</div></details>
   <p class="stepT">STEP 4 · 사진 넣기</p>
   ${groups.length?`<div class="warn">본문에서 <b>📷 사진 ○ 자리</b> 줄을 누르고 사진을 넣은 다음, 그 줄은 지워 주세요.${th?' 맨 위에는 <b>00번 대표 사진</b>을 넣고 사진을 눌러 <b>대표</b>로 지정해요.':''}</div>`
    +groups.map(g=>`<div class="photoStep">${g.map(n=>photos[n-1]?`<img src="${photos[n-1].small}">`:'').join('')}<span>사진 <b>${g.join(' · ')}</b>${g.length>1?' 한 번에 골라 넣기':''}</span></div>`).join(''):'<p class="muted">넣을 사진이 없는 글이에요.</p>'}
-  ${hasMap?`<div class="photoStep map">📍 <span><b>📍 지도 자리</b> 줄에 장소 넣기<br><span class="muted">글쓰기 화면 아래 '장소' 버튼 → 검색해서 추가</span></span></div>`+(c.place?.name?`<button class="big" onclick="cp(current.place.name,this)">📋 장소 검색어 복사<small>${esc(c.place.name)}</small></button>`:''):''}
+  ${hasMap?`<div class="photoStep map">📍 <span><b>📍 지도 자리</b> 줄에 장소 넣기<br><span class="muted">글쓰기 화면의 '장소' 버튼 → 검색해서 추가</span></span></div>`+(c.place?.name?`<button class="big" onclick="cp(current.place.name,this)">📋 장소 검색어 복사<small>${esc(c.place.name)}</small></button>`:''):''}
   <p class="stepT">STEP 5 · 태그</p>
   <button class="big" onclick="cp(tagText(),this)">📋 태그 복사<small>${esc(c.tags.slice(0,5).join(', '))}…</small></button>
   <p class="stepT">STEP 6 · 발행</p>
@@ -999,8 +1071,8 @@ function loadSet(){const s=LS.get('settings',{}),md=s.model||DEF_MODEL,m=MODELS[
  $('#budget').value=s.budget||5000;$('#fx').value=s.fx||1450;$('#pIn').value=s.pIn||(m?m.pIn:P_IN);$('#pOut').value=s.pOut||(m?m.pOut:P_OUT);renderUsage()}
 function saveSet(){LS.set('settings',{...LS.get('settings',{}),key:$('#key').value.trim(),model:$('#model').value,blogDesc:$('#blogDesc').value.trim(),askAlarm:$('#askAlarm').checked,
  budget:+$('#budget').value||5000,fx:+$('#fx').value||1450,pIn:+$('#pIn').value||P_IN,pOut:+$('#pOut').value||P_OUT});renderUsage();alert('저장했어요')}
-function loadDeco(){const d=getDeco();$('#dAccent').value=/^#[0-9a-f]{6}$/i.test(d.accent)?d.accent:'#1e2a5a';$('#dSign').value=d.sign||'';$('#dExp').checked=!!d.exp}
-function saveDeco(){LS.set('deco',{accent:$('#dAccent').value||'#1e2a5a',sign:$('#dSign').value.trim(),exp:$('#dExp').checked});toast('꾸밈을 저장했어요')}
+function loadDeco(){const d=getDeco();$('#dAccent').value=/^#[0-9a-f]{6}$/i.test(d.accent)?d.accent:'#1e2a5a';$('#dSign').value=d.sign||'';$('#dExp').checked=!!d.exp;$('#dSimple').checked=!!d.simple}
+function saveDeco(){LS.set('deco',{accent:$('#dAccent').value||'#1e2a5a',sign:$('#dSign').value.trim(),exp:$('#dExp').checked,simple:$('#dSimple').checked});toast('꾸밈을 저장했어요')}
 function okPrompts(){return LS.get('prompts',[]).filter(p=>p&&p.text&&p.text.trim())}
 function renderChips(){const el=$('#chips');if(!el)return;const P=okPrompts();
  el.innerHTML=P.length?'<span class="muted">요청문 복사: </span>'+P.map((p,i)=>`<button class="sm" onclick="cpPrompt(${i},this)">📋 ${esc(p.name||'요청문')}</button>`).join(''):''}
@@ -1012,7 +1084,7 @@ function editPrompt(i,f,v){const P=LS.get('prompts',[]);if(!P[i])return;P[i][f]=
 function addPrompt(){const P=LS.get('prompts',[]);P.push({name:'',text:''});LS.set('prompts',P);renderPrompts()}
 function delPrompt(i){if(!confirm('이 요청문을 지울까요?'))return;const P=LS.get('prompts',[]);P.splice(i,1);LS.set('prompts',P);renderPrompts()}
 function exportData(){const {key,...rest}=LS.get('settings',{});
- const d={ver:VER,style:LS.get('style',{}),learned:LS.get('learned',[]),queue:LS.get('queue',[]),tplCustom:LS.get('tplCustom',{}),blogDesc:rest.blogDesc||'',settings:rest,usage:LS.get('usage',{}),deco:LS.get('deco',{}),prompts:LS.get('prompts',[])};
+ const d={ver:VER,style:LS.get('style',{}),learned:LS.get('learned',[]),queue:LS.get('queue',[]),tplCustom:LS.get('tplCustom',{}),blogDesc:rest.blogDesc||'',settings:rest,usage:LS.get('usage',{}),deco:LS.get('deco',{}),prompts:LS.get('prompts',[]),logo:LS.get('logo','')};
  const n=new Date(),dev=/Android|iPhone|iPad/i.test(navigator.userAgent)?'폰':'PC',md=String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download=`블로그비서_백업_${dev}_${md}.json`;a.click()}
 function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);
@@ -1021,10 +1093,10 @@ function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReade
  if(d.settings)LS.set('settings',{...s,...d.settings,key:s.key||''});
  else if(d.blogDesc){s.blogDesc=d.blogDesc;LS.set('settings',s)}
  if(d.usage&&d.usage.month===monthKey()){const u=LS.get('usage',{});if(u.month!==d.usage.month||(d.usage.usd||0)>(u.usd||0))LS.set('usage',d.usage)}
- if(d.deco)LS.set('deco',d.deco);if(Array.isArray(d.prompts))LS.set('prompts',d.prompts);
- loadStyle();loadSet();loadTc();loadDeco();renderPrompts();updateBadge();alert('불러왔어요')}catch(e){alert('백업 파일이 올바르지 않아요')}};r.readAsText(f)}
+ if(d.deco)LS.set('deco',d.deco);if(Array.isArray(d.prompts))LS.set('prompts',d.prompts);if(d.logo)LS.set('logo',d.logo);
+ loadStyle();loadSet();loadTc();loadDeco();renderPrompts();applyLogo();updateBadge();alert('불러왔어요')}catch(e){alert('백업 파일이 올바르지 않아요')}};r.readAsText(f)}
 /* ---------- 시작 ---------- */
-loadStyle();loadSet();tcInit();loadDeco();renderPrompts();updateBadge();
+loadStyle();loadSet();tcInit();loadDeco();renderPrompts();updateBadge();applyLogo();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 {const p=pending();if(p.over.length||p.today.length)switchTab('queue')}
 restorePending();
