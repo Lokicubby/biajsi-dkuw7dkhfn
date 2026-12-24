@@ -1793,3 +1793,32 @@ function v7PmReset(){try{localStorage.removeItem('pumasi')}catch(e){}v7PmRender(
 v7PmRender();v7RenderIssue();
 </script>
 <!-- ===== v5.7 추가 묶음 끝 ===== -->
+<!-- ===== v5.8 추가 묶음 시작 ===== -->
+<script>
+$('#ver').textContent='v5.8';
+$('#changelog').textContent=`v5.8 (12/24) 소제목 묶음 개수 표시(매장·장소·대회·제품 정보, 출처, INFO는 박스라 빼고 셈) → 같은 개수의 내 템플릿 불러오기, 공들일 글 칸에 소제목 번호와 박스 버튼
+`+$('#changelog').textContent;
+const V8_BOX=/매장\s*정보|장소\s*정보|대회\s*정보|제품\s*정보|출처|INFO/i;
+function v8Count(c){const {S}=sections(c),h=S.filter(s=>s.h);const n=h.filter(s=>!V8_BOX.test(s.h)).length;return {n,box:h.length-n}}
+function v8Line(c){const k=v8Count(c);return `📦 소제목 묶음 <b>${k.n}개</b> → 내 템플릿 <b>${k.n}묶음</b> 불러오기${k.box?` <span class="muted">(박스 ${k.box}개는 따로)</span>`:''}`}
+const v8RR=renderResult;
+renderResult=function(){v8RR();const hd=$('#result .card .hd');
+ if(hd)hd.insertAdjacentHTML('afterend','<div class="warn" id="v8Cnt" style="font-size:15px"></div>');v8Upd()};
+function v8Upd(){const el=$('#v8Cnt');if(el&&current)el.innerHTML=v8Line(current)}
+const v8SEO=seo;
+seo=function(){v8SEO();v8Upd()};
+const v8RU=renderUpload;
+renderUpload=function(){v8RU();const c=current;if(!c)return;
+ const st=[...document.querySelectorAll('#upBox .stepT')].find(e=>/STEP 2/.test(e.textContent));
+ if(st)st.insertAdjacentHTML('beforebegin',`<div class="warn" style="font-size:15px">${v8Line(c)}</div>`)};
+blocksHtml=function(c){segs=[];const {D,S}=sections(c);let h='',n=0;
+ const btn=(t,label)=>{segs.push(t);return `<button class="big" onclick="cp(segs[${segs.length-1}],this)">${label}<small>${esc(t.replace(/\n/g,' ').slice(0,40))}</small></button>`};
+ D.forEach(t=>{h+=btn(t,t===PARTNER_DISC?'🛒 쿠팡 고지 복사':'🏷 맨 위 표시 글 복사')});
+ S.forEach(s=>{const body=sectionText(s.L),ph=s.L.map(l=>(l.match(/^\[사진(\d+)\]$/)||[])[1]).filter(Boolean),map=s.L.includes('[지도]');
+  if(!s.h&&!body&&!ph.length&&!map)return;
+  if(s.h&&V8_BOX.test(s.h))h+=body?btn(body,'📦 박스 · '+esc(s.h)):'';
+  else h+=`<div class="secRow"><div>${s.h?btn(s.h,'📌 소제목 '+(++n)):'<span class="muted" style="align-self:center">첫인사 (소제목 없음)</span>'}</div><div>${body?btn(body,'📋 내용'):''}</div></div>`;
+  if(ph.length||map)h+=`<div class="secPh">${ph.map(k=>photos[k-1]?`<img src="${photos[k-1].small}">`:'').join('')}<span class="muted">${[ph.length?'사진 '+ph.join(' · '):'',map?'📍 지도':''].filter(Boolean).join(' · ')} 넣는 곳</span></div>`});
+ return h};
+</script>
+<!-- ===== v5.8 추가 묶음 끝 ===== -->
